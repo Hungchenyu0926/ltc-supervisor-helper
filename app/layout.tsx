@@ -1,9 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Noto_Sans_TC } from 'next/font/google';
 import './globals.css';
-
-const notoSansTC = Noto_Sans_TC({ subsets: ['latin'], weight: ['400', '500', '700'], display: 'swap', variable: '--font-noto', preload: false });
 
 export const metadata: Metadata = {
   title: '長照督導小幫手',
@@ -14,7 +11,7 @@ const NAV = [['/', '首頁'], ['/care-plan', '照顧計畫專家'], ['/genogram'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-TW" className={notoSansTC.variable}>
+    <html lang="zh-TW">
       <body>
         <header className="border-b border-[#e7edf3] bg-white sticky top-0 z-30">
           <nav className="max-w-[1400px] mx-auto px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1">
