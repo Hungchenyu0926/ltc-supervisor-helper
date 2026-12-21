@@ -9,3 +9,6 @@ out/
 AGENTS.md
 TODO.md
 PROGRESS.md
+
+.vercel
+.env*
