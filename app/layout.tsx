@@ -1,22 +1,21 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import './globals.css';
+import { NavLinks } from '@/components/NavLinks';
 
 export const metadata: Metadata = {
   title: '長照督導小幫手',
   description: '給居家長照督導的免費工具：照顧計畫撰寫、家系圖與生態圖。資料只在你的瀏覽器處理。',
 };
 
-const NAV = [['/', '首頁'], ['/care-plan', '照顧計畫專家'], ['/genogram', '家系圖／生態圖']] as const;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-TW">
       <body>
         <header className="border-b border-[#e7edf3] bg-white sticky top-0 z-30">
-          <nav className="max-w-[1400px] mx-auto px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Link href="/" className="font-bold text-[#2B6A5E]">🧭 長照督導小幫手</Link>
-            {NAV.slice(1).map(([h, t]) => <Link key={h} href={h} className="text-sm hover:underline">{t}</Link>)}
+          <nav className="max-w-[1400px] mx-auto px-4 py-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Link href="/" className="font-bold text-[#2B6A5E] mr-2">🧭 長照督導小幫手</Link>
+            <NavLinks />
           </nav>
         </header>
         <main className="max-w-[1400px] mx-auto p-4 md:p-6">{children}</main>

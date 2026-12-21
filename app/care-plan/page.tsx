@@ -1,6 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+
+function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <h2 className="font-bold text-base flex items-center gap-2">
+      <span className="w-6 h-6 rounded-full bg-[#2B6A5E] text-white text-xs flex items-center justify-center shrink-0">{n}</span>{children}
+    </h2>
+  );
+}
 import {
   mergePhases, parseJsonLoose, lines, problemsText, versionText, CASE_SECTIONS, CASE_AI_KEYS, buildCarePlanPrompt,
   type CarePlan,
@@ -83,6 +91,8 @@ export default function CarePlanPage() {
       try { all = parseJsonLoose(out); } catch { throw new Error('回覆不是完整的 JSON：請確認整段都有貼上（AI 若中途停住，請它「繼續」後把全部內容合併再貼）'); }
       const d = mergePhases(all, all, all, all);
       setPlan(d);
+      // 填好後捲到結果區
+      setTimeout(() => document.getElementById('results')?.scrollIntoView({ block: 'start' }), 300);
       const h = d.header;
       const next: Record<string, string> = {
         basic: [
@@ -163,20 +173,30 @@ export default function CarePlanPage() {
       </div>
 
       <div className="card space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <StepTitle n={1}>貼上照會單資料</StepTitle>
+          {Object.values(inp).some((v) => v.trim()) && (
+            <button type="button" className="btn-secondary !py-1 text-sm" onClick={() => { if (confirm('清空上面貼的所有資料？')) setInp({ goal: '', exec: '', list: '', other: '' }); }}>清空輸入</button>
+          )}
+        </div>
         <div>
           <label>機構名稱（選填，寫進指令與 Word 表頭；只存在你的瀏覽器）</label>
           <input value={settings.org} onChange={(e) => updateSettings({ org: e.target.value })} placeholder="例如：○○居家長照機構" />
         </div>
         {INPUTS.map(([k, t, ph, rows]) => (
           <div key={k}>
-            <label>{t}</label>
+            <div className="flex items-baseline justify-between gap-2">
+              <label>{t}</label>
+              {inp[k].trim() && <span className="text-xs text-[#8a97a6]">{inp[k].trim().length} 字</span>}
+            </div>
             <textarea rows={rows} value={inp[k]} placeholder={ph} className="text-[13px]"
               onChange={(e) => setInp((o) => ({ ...o, [k]: e.target.value }))} />
           </div>
         ))}
       </div>
 
-      <div className="card">
+      <div className="card space-y-3">
+        <StepTitle n={2}>用 AI 產生</StepTitle>
         <AiRunner build={build} maxTokens={32000} onResult={fill} actionLabel="產生照顧計畫"
           minHint="請先貼上「計畫目標」（至少 50 字）" />
       </div>
@@ -191,6 +211,9 @@ export default function CarePlanPage() {
 
       {/* 照管家各欄位的框一進頁面就顯示；按產生後自動填入，也可以自己打字再複製 */}
       <>
+          <div id="results" className="scroll-mt-28 pt-2">
+            <StepTitle n={3}>檢查內容，逐格複製到照管家</StepTitle>
+          </div>
 
           <div className="card space-y-3">
             <h2 className="font-bold text-base">照管家「個案資料」頁</h2>
