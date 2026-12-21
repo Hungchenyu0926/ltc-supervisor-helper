@@ -12,6 +12,7 @@ const INPUTS = [
   ['goal', '計畫目標', '照會單 → A單位專區 →「計畫目標」整段複製貼上', 10],
   ['exec', '計畫執行規劃', '照會單 → A單位專區 →「計畫執行規劃」整段複製貼上', 5],
   ['list', '照顧清單（選填）', '照會單 →「個案管理照顧計畫」的照顧清單表格（項次、照顧清單、照專、A單位、原因）；有貼才會產出問題界定逐項版', 4],
+  ['other', '其他備註（選填）', '照會單 → A單位專區 →「其他備註」整段複製貼上；會原文帶到照管家「計畫目標其他說明」', 3],
 ] as const;
 
 // 一個照管家文字框：標題＋可編輯內容＋複製鈕
@@ -62,7 +63,7 @@ function CheckList({ title, items, tone }: { title: string; items: string[]; ton
 
 
 export default function CarePlanPage() {
-  const [inp, setInp] = useState<Record<string, string>>({ goal: '', exec: '', list: '' });
+  const [inp, setInp] = useState<Record<string, string>>({ goal: '', exec: '', list: '', other: '' });
   // 送給 AI 的文字：各段加標題
   const text = INPUTS.filter(([k]) => inp[k].trim()).map(([k, t]) => `【${t.replace('（選填）', '')}】\n${inp[k].trim()}`).join('\n\n');
   const [settings, updateSettings] = useAiSettings();
@@ -100,6 +101,8 @@ export default function CarePlanPage() {
       for (const k of CASE_AI_KEYS) next[`ci_${k}`] = d.caseInfo[k] ?? '';
       next.ci_goal = inp.goal.trim();
       next.ci_exec = inp.exec.trim();
+      // 照會單「其他備註」原文 → 照管家「計畫目標其他說明」
+      if (inp.other.trim()) next.ci_planGoalOther = inp.other.trim();
       setF(next);
       setRows(d.planRows.map((r) => ({
         code: r.code, count: String(r.count ?? '').replace(/[^0-9]/g, ''), goal: r.goal,
@@ -191,13 +194,13 @@ export default function CarePlanPage() {
 
           <div className="card space-y-3">
             <h2 className="font-bold text-base">照管家「個案資料」頁</h2>
-            <p className="text-xs text-[#4e7397]">對應個案資料頁下半部。計畫目標、計畫執行規劃就是你貼進來的原文，照管家已經有的話不用再貼。</p>
+            <p className="text-xs text-[#4e7397]">對應個案資料頁下半部。計畫目標、計畫執行規劃、計畫目標其他說明（＝其他備註）就是你貼進來的原文，照管家已經有的話不用再貼。</p>
             {CASE_SECTIONS.map((sec, si) => (
               <div key={si} className="space-y-2">
                 {sec.title && <h3 className="font-bold text-sm text-[#7b3fb0]">{sec.title}</h3>}
                 <div className={`grid grid-cols-1 gap-3 ${sec.fields.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
                   {sec.fields.map(([k, t]) => (
-                    <Field key={k} title={t} value={f[`ci_${k}`] ?? (k === 'goal' ? inp.goal : k === 'exec' ? inp.exec : '')} onChange={set(`ci_${k}`)} rows={k === 'brief' || k === 'goal' ? 12 : 6} />
+                    <Field key={k} title={t} value={f[`ci_${k}`] ?? (k === 'goal' ? inp.goal : k === 'exec' ? inp.exec : k === 'planGoalOther' ? inp.other : '')} onChange={set(`ci_${k}`)} rows={k === 'brief' || k === 'goal' ? 12 : 6} />
                   ))}
                 </div>
               </div>
