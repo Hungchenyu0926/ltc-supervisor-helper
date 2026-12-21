@@ -222,9 +222,6 @@ export function AiRunner({ build, maxTokens, onResult, actionLabel, minHint, hid
         </div>
       )}
 
-      <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-        🔒 送給 AI 之前，建議先把姓名、身分證字號、電話、地址改成代稱。內容會送到你選的 AI 公司（選 OpenAI 時經本站伺服器轉送），本站不保存。
-      </p>
       {msg && <p className="text-sm text-[#0f766e] font-medium">{msg}</p>}
       {err && <p className="text-sm text-red-600">⚠ {err}</p>}
     </div>
