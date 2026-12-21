@@ -14,7 +14,7 @@ export const PROVIDERS: { id: Provider; name: string; keyUrl: string; keyHint: s
   },
   {
     id: 'openai', name: 'OpenAI（ChatGPT）', keyUrl: 'https://platform.openai.com/api-keys', keyHint: 'sk-…',
-    note: 'API 需自行儲值付費（與 chatgpt.com 聊天網頁的免費方案不同）。',
+    note: 'API 需自行儲值付費（與 chatgpt.com 聊天網頁的免費方案不同）。OpenAI 不允許瀏覽器直連，金鑰與內容會經過本站伺服器原樣轉送，本站不儲存、不記錄。',
   },
 ];
 
@@ -114,7 +114,8 @@ export async function callAi(s: AiSettings, system: string, user: string, maxTok
     if (j.stop_reason === 'max_tokens') throw new Error('內容過長被截斷，請重試或分段貼上');
     return (j.content ?? []).map((b: { type: string; text?: string }) => (b.type === 'text' ? b.text : '')).join('');
   }
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+  // OpenAI 不允許瀏覽器直連，改由本站 /api/openai 原樣轉送（不儲存、不記錄）
+  const res = await fetch('/api/openai', {
     method: 'POST', signal,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     body: JSON.stringify({

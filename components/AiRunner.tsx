@@ -65,7 +65,9 @@ export function AiSettingsForm({ s, update }: { s: AiSettings; update: (p: Parti
         <button type="button" className="btn-secondary" disabled={!s.key.trim()} onClick={load}>讀取可用模型</button>
       </div>
       {msg && <p className="text-xs text-[#0f766e]">{msg}</p>}
-      <p className="text-xs text-[#8a97a6]">金鑰只存在你的瀏覽器，由瀏覽器直接連到該家 AI，不經過本站伺服器。費用由你在該平台的帳戶支付。</p>
+      <p className="text-xs text-[#8a97a6]">{s.provider === 'openai'
+        ? '金鑰存在你的瀏覽器；產生時金鑰與內容經本站伺服器原樣轉送給 OpenAI，本站不儲存、不記錄。費用由你在 OpenAI 的帳戶支付。'
+        : '金鑰只存在你的瀏覽器，由瀏覽器直接連到該家 AI，不經過本站伺服器。費用由你在該平台的帳戶支付。'}</p>
     </div>
   );
 }
@@ -125,7 +127,7 @@ export function AiRunner({ build, maxTokens, onResult, actionLabel, minHint }: {
         <button type="button" className={tab(mode === 'key')} onClick={() => pick('key')}>🔑 自帶金鑰</button>
       </div>
       <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-        送給 AI 之前，建議先把姓名、身分證字號、電話、地址改成代稱（例如「案主」「王○○」）。內容會送到你選的 AI 公司，本站不保存。
+        送給 AI 之前，建議先把姓名、身分證字號、電話、地址改成代稱（例如「案主」「王○○」）。內容會送到你選的 AI 公司（選 OpenAI 時經本站伺服器轉送），本站不保存。
       </p>
 
       {mode === 'copy' ? (

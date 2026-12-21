@@ -28,7 +28,7 @@ export default function Home() {
         </ul>
         <h2 className="font-bold pt-2">隱私</h2>
         <ul className="list-disc list-inside space-y-1">
-          <li>本站沒有資料庫，不保存個案資料；金鑰只存在你的瀏覽器，由瀏覽器直接連到 AI 公司。</li>
+          <li>本站沒有資料庫，不保存個案資料；金鑰只存在你的瀏覽器。Gemini、Claude 由瀏覽器直接連線；OpenAI 不允許瀏覽器直連，會經本站伺服器原樣轉送，不儲存、不記錄。</li>
           <li>用 AI 時，內容會送到你選的 AI 公司。送出前請把姓名、身分證字號、電話、地址改成代稱。</li>
           <li>Gemini 免費金鑰送出的內容可能被 Google 用來改進產品。</li>
           <li>家系圖的「本機解析」完全離線，不送到任何地方。</li>
