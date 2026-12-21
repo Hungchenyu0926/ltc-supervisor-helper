@@ -1,0 +1,482 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── 設計代號：全站顏色只從這裡取 ─────────────── */
+:root {
+  --bg: #F7F5F0; --card: #FFFFFF; --text: #1A1A1A; --muted: #4A6A64; --line: #E2DED4; --line-strong: #6F7F7B;
+  --primary: #2B6A5E; --primary-hover: #235A50; --on-primary: #FFFFFF; --tint: #E8F5F2;
+  --over-bg: #FDECEA; --over-fg: #9A1B1B;
+  --soon-bg: #FFF3DC; --soon-fg: #7A4A00;
+  --done-bg: #E3F4EA; --done-fg: #1D5E3F;
+  --prog-bg: #EEF0EE; --prog-fg: #44504D;
+  --shadow: 0 1px 2px rgba(43,106,94,.08), 0 4px 14px rgba(43,106,94,.08);
+  --side-w: 17rem;
+}
+/* 高對比：黑白底、粗邊框 */
+:root[data-hc="1"] {
+  --bg: #FFFFFF; --card: #FFFFFF; --text: #000000; --muted: #1F2E2B; --line: #1A1A1A; --line-strong: #000000;
+  --primary: #0B4A40; --primary-hover: #06352E; --on-primary: #FFFFFF; --tint: #E3F1EE;
+  --over-bg: #FFFFFF; --over-fg: #7A0000; --soon-bg: #FFFFFF; --soon-fg: #5C3500;
+  --done-bg: #FFFFFF; --done-fg: #0E4A2B; --prog-bg: #FFFFFF; --prog-fg: #1F2E2B;
+  --shadow: none;
+}
+
+/* 字級：版面全用 rem，改根字級就整頁等比放大 */
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+html[data-ts="1"] { font-size: 18px; }
+html[data-ts="2"] { font-size: 20px; }
+
+html,
+body {
+  font-family: var(--font-noto), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* 表格樣式 */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+th {
+  background-color: var(--bg);
+  color: var(--muted);
+  font-weight: 500;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+tr:hover td {
+  background-color: #f8fafc;
+}
+
+/* 寬表格的捲動框：限制高度，讓左右捲動條留在畫面內（不用捲到表格最底才看得到），
+   表頭在框內上下捲動時固定在頂端。扣掉頂部列；手機另外扣掉底部導覽列 */
+.tscroll {
+  overflow: auto;
+  max-height: calc(100dvh - 9rem);
+  overscroll-behavior-x: contain;
+}
+/* 捲動框本身是卡片時，上方內距會讓固定的表頭往下掉、露出上一列：拿掉上內距，標題另外補間距 */
+.card.tscroll { padding-top: 0; }
+.card.tscroll > :first-child:not(table) { margin-top: 1.25rem; }
+.tscroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+@media (max-width: 767px) {
+  .tscroll { max-height: calc(100dvh - 11rem); }
+}
+@media print {
+  .tscroll { max-height: none; overflow: visible; }
+  .tscroll thead th { position: static; box-shadow: none; }
+}
+
+/* 狀態徽章 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 輸入欄位統一樣式 */
+input[type="text"],
+input[type="date"],
+input[type="number"],
+input[type="password"],
+input[type="month"],
+select,
+textarea {
+  width: 100%;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text);
+  background-color: var(--card);
+  outline: none;
+  transition: border-color 0.15s;
+  font-family: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+
+/* 主要按鈕 */
+.btn-primary {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 0.15s;
+  font-family: inherit;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn-primary:disabled {
+  background-color: #99d5cf;
+  cursor: not-allowed;
+}
+
+/* 次要按鈕 */
+.btn-secondary {
+  background-color: white;
+  color: #4e7397;
+  border: 1px solid #e7edf3;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.btn-secondary:hover {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+/* 危險按鈕 */
+.btn-danger {
+  background-color: white;
+  color: #ef4444;
+  border: 1px solid #fca5a5;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.btn-danger:hover {
+  background-color: #fef2f2;
+}
+
+/* 卡片容器 */
+.card {
+  background-color: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+/* 表單標籤 */
+label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 0.375rem;
+}
+
+/* ── 列印樣式 ─────────────────────────────── */
+@media print {
+  aside,
+  nav,
+  .print\:hidden,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    margin-left: 0 !important;
+    padding-top: 0 !important;
+    padding: 0 !important;
+  }
+
+  body {
+    background: white !important;
+    font-size: 11pt;
+    color: #111 !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 0.75rem !important;
+  }
+
+  svg {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  table, th, td {
+    border: 1px solid #bbb !important;
+  }
+  th {
+    background-color: #f0f4f8 !important;
+    font-size: 10pt;
+  }
+  td {
+    font-size: 10pt;
+  }
+
+  h1, h2, h3, h4 {
+    page-break-after: avoid;
+  }
+
+  /* A4 直式，四邊留白讓報表列印時不貼邊 */
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm;
+  }
+
+  /* 附表另起一頁 */
+  .page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  /* 報表的表格可能跨頁，讓表頭每頁重複 */
+  thead {
+    display: table-header-group;
+  }
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+/* 滾動條美化 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+/* ══ 營運系統外框與共用元件（依 UIUX 原型）══════════════ */
+.ic { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+
+/* 外框：桌機左側欄固定，手機改底部導覽 */
+.side { position: fixed; inset: 0 auto 0 0; width: var(--side-w); overflow-y: auto; z-index: 30; border-right: 1.5px solid var(--line); padding: 1rem .75rem; background: var(--card); }
+.app-main { margin-left: var(--side-w); min-height: 100vh; }
+.brand { display: flex; align-items: center; gap: .65rem; padding: .25rem .5rem 1rem; font-weight: 500; white-space: nowrap; }
+.brand .mark { width: 2.5rem; height: 2.5rem; border-radius: 12px; background: var(--tint); color: var(--primary); display: grid; place-items: center; }
+.navgrp { margin-top: .75rem; }
+.navgrp h2 { font-size: .875rem; font-weight: 500; color: var(--muted); padding: 0 .6rem .2rem; }
+.navlink { display: flex; align-items: center; gap: .65rem; min-height: 44px; padding: .35rem .6rem; border-radius: 12px; color: var(--text); text-decoration: none; border: 1.5px solid transparent; }
+.navlink:hover { background: var(--tint); }
+.navlink[aria-current="page"] { background: var(--tint); border-color: var(--primary); font-weight: 500; color: var(--primary); }
+.topbar { position: sticky; top: 0; z-index: 20; margin-left: var(--side-w); display: flex; align-items: center; gap: .75rem; padding: .5rem 1rem; background: var(--bg); border-bottom: 1.5px solid var(--line); }
+.topbar .spacer { flex: 1; }
+.topbar-brand { display: none; }
+.topbar-brand .brand { padding: 0; }
+.disp { position: relative; }
+.disp summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: .4rem; padding: 0 .8rem; border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--card); white-space: nowrap; }
+.disp summary::-webkit-details-marker { display: none; }
+.pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 25; width: 17rem; max-width: calc(100vw - 2rem); background: var(--card); border: 1.5px solid var(--line-strong); border-radius: 12px; padding: .9rem; box-shadow: var(--shadow); display: grid; gap: .6rem; }
+.bottomnav { display: none; position: fixed; inset: auto 0 0 0; z-index: 30; background: var(--card); border-top: 1.5px solid var(--line); padding: .3rem .4rem calc(.3rem + env(safe-area-inset-bottom, 0px)); grid-auto-flow: column; grid-auto-columns: 1fr; gap: .2rem; }
+.bnav { display: grid; justify-items: center; align-content: center; gap: .1rem; min-height: 3.4rem; padding: .2rem; border-radius: 12px; color: var(--muted); text-decoration: none; background: transparent; border: 1.5px solid transparent; font-size: .875rem; cursor: pointer; }
+.bnav[aria-current="page"] { color: var(--primary); background: var(--tint); border-color: var(--primary); font-weight: 500; }
+.sheet { position: fixed; inset: auto 0 0 0; z-index: 40; background: var(--card); border-top: 1.5px solid var(--line-strong); border-radius: 16px 16px 0 0; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px)); max-height: 70vh; overflow: auto; box-shadow: 0 -8px 30px rgba(0,0,0,.18); }
+.sheet h2 { font-size: 1.2rem; font-weight: 500; }
+@media (max-width: 767px) {
+  .side { display: none; }
+  .app-main, .topbar { margin-left: 0; }
+  .app-main { padding-bottom: 4.5rem; }
+  .topbar-brand { display: flex; }
+  .bottomnav { display: grid; }
+}
+
+/* 按鈕、分段切換、勾選 */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 1.1rem; border-radius: 12px; border: 1.5px solid var(--primary); background: var(--primary); color: var(--on-primary); font-weight: 500; cursor: pointer; text-decoration: none; }
+.btn:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn.ghost { background: transparent; color: var(--primary); }
+.btn.ghost:hover { background: var(--tint); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1.5px solid var(--line-strong); border-radius: 12px; overflow: hidden; background: var(--card); }
+.seg button { min-height: 44px; padding: 0 1rem; border: 0; background: var(--card); color: var(--text); cursor: pointer; }
+.seg button + button { border-left: 1.5px solid var(--line-strong); }
+.seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); font-weight: 500; }
+label.chk { display: flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; margin: 0; font-size: 1rem; font-weight: 400; color: var(--text); }
+.chk input { width: 1.4rem; height: 1.4rem; accent-color: var(--primary); flex: none; }
+
+/* 狀態標籤 */
+.chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .1rem .7rem .1rem .55rem; font-size: .875rem; line-height: 1.5; font-weight: 500; border: 1.5px solid transparent; white-space: nowrap; }
+.chip.over { background: var(--over-bg); color: var(--over-fg); border-color: var(--over-fg); }
+.chip.soon { background: var(--soon-bg); color: var(--soon-fg); border-color: var(--soon-fg); }
+.chip.today { background: var(--tint); color: var(--primary); border-color: var(--primary); }
+.chip.done { background: var(--done-bg); color: var(--done-fg); border-color: var(--done-fg); }
+.chip.prog { background: var(--prog-bg); color: var(--prog-fg); border: 1.5px dashed var(--prog-fg); }
+.chip.law, .chip.risk { background: var(--card); color: var(--text); border-color: var(--line-strong); }
+
+/* 頁首、卡片排版 */
+.pagehead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: .6rem 1rem; }
+.pagehead h1 { font-size: 1.6rem; font-weight: 500; line-height: 1.3; }
+.pagehead .sub { color: var(--muted); }
+.sel select { min-height: 44px; width: auto; padding: 0 .8rem; border-radius: 12px; font-size: 1rem; }
+.stack { display: grid; gap: 1.1rem; min-width: 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.1rem; align-items: start; }
+.ops .card { padding: 1.1rem 1.2rem; }
+.ops .card h2 { font-size: 1.2rem; font-weight: 500; line-height: 1.4; }
+.ops .card h3 { font-size: 1.05rem; font-weight: 500; line-height: 1.4; }
+.ops .card > h2 + *, .ops .card > h3 + * { margin-top: .6rem; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; padding: .8rem 1rem; border-radius: 12px; border: 1.5px solid var(--soon-fg); background: var(--soon-bg); color: var(--soon-fg); }
+.banner a { color: inherit; font-weight: 500; }
+.hero { border-color: var(--primary) !important; display: grid; gap: .9rem; }
+.hero .lead { display: flex; gap: .8rem; align-items: flex-start; }
+.hero .lead .ic { width: 1.8rem; height: 1.8rem; margin-top: .15rem; color: var(--over-fg); }
+.hero.calm .lead .ic { color: var(--done-fg); }
+.ops .hero h2 { font-size: 1.4rem; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.tile { border: 1.5px solid var(--line); border-radius: 12px; padding: .6rem .8rem; background: var(--bg); }
+.tile .n { font-size: 1.7rem; font-weight: 500; line-height: 1.2; }
+.tile .l { display: flex; align-items: center; gap: .35rem; font-size: .875rem; color: var(--muted); }
+.tile.over { border-color: var(--over-fg); }
+.tile.over .l { color: var(--over-fg); }
+.tile.soon { border-color: var(--soon-fg); }
+.tile.soon .l { color: var(--soon-fg); }
+.periods { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .6rem; }
+.pchip { text-align: left; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); padding: .6rem .75rem; cursor: pointer; display: grid; gap: .15rem; min-height: 44px; }
+.pchip:hover { border-color: var(--primary); }
+.pchip .pn { font-size: .875rem; color: var(--muted); }
+.pchip .pv { font-size: 1.15rem; font-weight: 500; }
+.bar { height: .5rem; border-radius: 999px; background: var(--prog-bg); border: 1px solid var(--line-strong); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--primary); }
+
+/* 打卡列 */
+.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+label.trow { display: flex; gap: .8rem; align-items: flex-start; min-height: 44px; padding: .6rem .7rem; margin: 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; font-size: 1rem; font-weight: 400; color: var(--text); }
+label.trow:hover { border-color: var(--primary); }
+.cb { appearance: none; -webkit-appearance: none; flex: none; width: 1.7rem; height: 1.7rem; margin: .1rem 0 0; border: 2px solid var(--line-strong); border-radius: 8px; background: var(--card); display: grid; place-items: center; cursor: pointer; }
+.cb:checked { background: var(--primary); border-color: var(--primary); }
+.cb:checked::after { content: ""; width: .45rem; height: .85rem; border: solid var(--on-primary); border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.cb:disabled { opacity: .6; }
+.tbody { display: grid; gap: .3rem; min-width: 0; }
+.ttitle { overflow-wrap: anywhere; }
+.tmeta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.task.is-done .ttitle { color: var(--muted); }
+.gcard.over { border-color: var(--over-fg); }
+.gcard.soon { border-color: var(--soon-fg); }
+.ghead { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; justify-content: space-between; }
+.gmeta { display: flex; align-items: center; gap: .7rem; margin: .4rem 0 .7rem; }
+.gmeta .bar { flex: 1; max-width: 14rem; }
+.note { color: var(--muted); font-size: .875rem; padding: .3rem .2rem; }
+details.per { border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); }
+details.per > summary { cursor: pointer; min-height: 44px; padding: .5rem .9rem; display: flex; align-items: center; gap: .6rem; font-weight: 500; }
+details.per > div { padding: 0 .9rem .9rem; }
+
+/* 本月節奏 */
+/* 卡片夠寬才畫時間軸，否則改清單；判斷依卡片寬度而不是螢幕寬度（右欄比螢幕窄很多） */
+.rhythm { container-type: inline-size; }
+.tl { display: none; position: relative; list-style: none; margin: .4rem 0 0; padding: 0; height: 9rem; }
+.tl::before { content: ""; position: absolute; left: 3rem; right: 3rem; top: 2.75rem; height: 4px; background: var(--line-strong); border-radius: 4px; opacity: .55; }
+.tl li { position: absolute; top: 0; transform: translateX(-50%); text-align: center; width: 5.5rem; }
+.tl .d { display: block; font-weight: 500; font-size: .95rem; line-height: 1.5; }
+.tl .dot { width: 1.6rem; height: 1.6rem; border-radius: 50%; margin: .25rem auto; display: grid; place-items: center; background: var(--card); border: 2px solid var(--line-strong); }
+.tl .dot .ic { width: 1rem; height: 1rem; }
+.tl li.over .dot { border-color: var(--over-fg); color: var(--over-fg); }
+.tl li.soon .dot { border-color: var(--soon-fg); color: var(--soon-fg); }
+.tl li.done .dot { border-color: var(--done-fg); color: var(--done-fg); }
+.tl .nm { display: block; font-size: .875rem; color: var(--muted); line-height: 1.35; }
+/* 「今天」放在名稱下方，箭頭朝上指向軸線，不會和固定日的文字疊在一起 */
+.tl li.now { top: 6.6rem; width: 3rem; font-size: .875rem; font-weight: 500; color: var(--primary); }
+.tl li.now::before { content: ""; display: block; width: 0; height: 0; margin: 0 auto .1rem; border: .4rem solid transparent; border-top: 0; border-bottom: .5rem solid var(--primary); }
+.tl-list { display: grid; list-style: none; margin: 0; padding: 0; gap: .4rem; }
+.tl-list li { display: flex; align-items: center; gap: .6rem; min-height: 44px; flex-wrap: wrap; }
+.tl-list .d { min-width: 3.2rem; font-weight: 500; }
+@container (min-width: 44rem) {
+  .tl { display: block; }
+  .tl-list { display: none; }
+}
+
+/* 財務速覽 */
+.fin { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.fin .box { border: 1.5px solid var(--line); border-radius: 12px; padding: .7rem .85rem; background: var(--bg); }
+.fin .k, .fin .e { font-size: .875rem; color: var(--muted); }
+.fin .v { font-size: 1.3rem; font-weight: 500; line-height: 1.35; }
+.empty { border: 1.5px dashed var(--line-strong); border-radius: 12px; padding: 1rem; color: var(--muted); }
+
+/* 兩欄放不下時改單欄；手機的節奏改清單、財務改單欄 */
+@media (max-width: 1279px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .pagehead h1 { font-size: 1.4rem; }
+  .tile .n { font-size: 1.4rem; }
+  .fin { grid-template-columns: minmax(0, 1fr); }
+  .ops .hero h2 { font-size: 1.25rem; }
+  .pagehead { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navlink, .btn, .pchip, label.trow { transition: background-color .15s ease-out, border-color .15s ease-out; }
+}
+
+/* ── 預算書（/budget-report）列印 ── */
+/* 逐月附表 14 欄，直式放不下：用具名頁面改成 A4 橫式 */
+@page wide {
+  size: A4 landscape;
+  margin: 10mm;
+}
+@media print {
+  .report-landscape { page: wide; }
+  .budget-report .overflow-x-auto { overflow: visible !important; }
+  .budget-report table { font-size: 9pt; }
+  .budget-report th, .budget-report td { padding: 0.3rem 0.5rem; }
+  .report-monthly { font-size: 7pt !important; line-height: 1.15; }
+  .report-monthly th, .report-monthly td { padding: 1px 4px !important; white-space: nowrap; }
+  /* 頁面底色一律白色（避免最後一頁印出灰底） */
+  html, body, .app-main, main { background: #fff !important; }
+  /* 畫面版的最小高度（100vh）與外層留白會在列印時多擠出一張空白頁 */
+  .app-main { min-height: 0 !important; }
+  .app-main > div { padding: 0 !important; }
+  .report-landscape { margin-bottom: 0 !important; }
+  .budget-report tr { break-inside: avoid; }
+  /* 長表格允許跨頁（卡片預設不切頁，表格太長會整塊被推到下一頁或被截斷） */
+  .budget-report .card { break-inside: auto; page-break-inside: auto; }
+}

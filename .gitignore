@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env*
+*.tsbuildinfo
+.vercel
+
+# 內部工作筆記，不放公開 repo
+AGENTS.md
+TODO.md
+PROGRESS.md
